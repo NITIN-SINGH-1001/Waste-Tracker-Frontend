@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WasteTracker - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-green: #2E7D32; 
+            --secondary-green: #4CAF50; 
+            --bg-light: #F8F9FA;       
+            --text-dark: #212529;      
+            --text-light: #FFFFFF;
+            --border-color: #DEE2E6;
+            --reward-gold: #FFC107;
+            --status-red: #D32F2F;
+            --status-yellow: #FBC02D;
+            --status-green: #388E3C;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--text-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary-green);
+            text-decoration: none;
+        }
+
+        .logo i {
+            margin-right: 0.75rem;
+            font-size: 1.5rem;
+        }
+        
+        .user-nav {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .user-profile i {
+            font-size: 1.2rem;
+            color: var(--text-dark);
+        }
+        
+        .logout-btn {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+            background: transparent;
+            color: var(--text-dark);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            border-color: var(--status-red);
+            color: var(--status-red);
+        }
+
+        .dashboard-container {
+            flex-grow: 1;
+            padding: 2rem;
+        }
+        
+        #dashboard-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .kpi-card {
+            background-color: var(--text-light);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+            transition: all 0.3s ease;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.07);
+        }
+        
+        .kpi-icon {
+            font-size: 1.75rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .kpi-icon.total { background-color: #E3F2FD; color: #1E88E5; }
+        .kpi-icon.empty { background-color: #E8F5E9; color: var(--primary-green); }
+        .kpi-icon.full { background-color: #FFEBEE; color: var(--status-red); }
+        .kpi-icon.rewards { background-color: #FFF8E1; color: var(--reward-gold); }
+
+        .kpi-info h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #6c757d;
+            margin-bottom: 0.25rem;
+        }
+        
+        .kpi-info p {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        #rewards-card {
+            display: none; 
+        }
+        
+        .bin-list-container {
+            margin-top: 2rem;
+            background-color: var(--text-light);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+            overflow-x: auto; 
+        }
+        
+        .bin-list-container h2 {
+            font-size: 1.5rem;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        #bin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        #bin-table th, #bin-table td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        #bin-table th {
+            font-size: 0.875rem;
+            color: #6c757d;
+            text-transform: uppercase;
+        }
+        
+        #bin-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .status-badge {
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            display: inline-block;
+        }
+        .status-good { background-color: #E8F5E9; color: var(--status-green); }
+        .status-nearing { background-color: #FFF9C4; color: var(--status-yellow); }
+        .status-full { background-color: #FFEBEE; color: var(--status-red); }
+        
+        .fill-bar-container {
+            width: 100%;
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .fill-bar {
+            height: 100%;
+            background-color: var(--secondary-green);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        .fill-bar.nearing { background-color: var(--status-yellow); }
+        .fill-bar.full { background-color: var(--status-red); }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+            .user-profile span {
+                display: none; 
+            }
+            .dashboard-container {
+                padding: 1rem;
+            }
+            #dashboard-title {
+                font-size: 2rem;
+            }
+        }
+                :root {
+            --primary-green: #2E7D32;
+            --bg-light: #F8F9FA;
+            --text-dark: #212529;
+            --border-color: #DEE2E6;
+        }
+
+        
+        .footer {
+            width: 100%;
+            padding: 2.5rem 2rem;
+            margin-top: auto; 
+            background-color: var(--bg-light);
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .footer-logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-green);
+            text-decoration: none;
+            margin-bottom: 1.5rem;
+        }
+        
+        .footer-logo i {
+            margin-right: 0.75rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-links a {
+            color: #6c757d; 
+            font-size: 1.5rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .social-links a:hover {
+            color: var(--primary-green);
+            transform: scale(1.1);
+        }
+
+        .copyright {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .copyright a {
+            color: var(--primary-green);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .copyright a:hover {
+            text-decoration: underline;
+        }
+        
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .demo-content {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #adb5bd;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <a href="./index.html" class="logo">
+            <i class="fa-solid fa-recycle"></i>
+            <span>WasteTracker</span>
+        </a>
+        <nav class="user-nav">
+            <div class="user-profile">
+                <i class="fa-solid fa-user-shield"></i>
+                <span id="user-greeting">Welcome</span>
+            </div>
+            <a href="./logout.html" class="logout-btn">Logout</a>
+        </nav>
+    </header>
+
+    <main class="dashboard-container">
+        
+        <h1 id="dashboard-title">Loading Dashboard...</h1>
+
+        <div class="kpi-grid">
+            
+            <div class="kpi-card" id="total-bins-card">
+                <div class="kpi-icon total">
+                    <i class="fa-solid fa-trash-can"></i>
+                </div>
+                <div class="kpi-info">
+                    <h3 id="total-bins-label">Total Bins</h3>
+                    <p id="total-bins-value">0</p>
+                </div>
+            </div>
+
+            <div class="kpi-card" id="avg-fill-card">
+                <div class="kpi-icon empty">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <div class="kpi-info">
+                    <h3>Average Fill Level</h3>
+                    <p id="avg-fill-value">0%</p>
+                </div>
+            </div>
+
+            <div class="kpi-card" id="bins-full-card">
+                <div class="kpi-icon full">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="kpi-info">
+                    <h3>Bins Needing Service</h3>
+                    <p id="bins-full-value">0</p>
+                </div>
+            </div>
+            
+            <div class="kpi-card" id="rewards-card">
+                <div class="kpi-icon rewards">
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <div class="kpi-info">
+                    <h3>Rewards Earned</h3>
+                    <p id="reward-points">0</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="bin-list-container">
+            <h2 id="bin-list-title">Bin Status</h2>
+            <table id="bin-table">
+                <thead>
+                    <tr>
+                        <th>Bin ID</th>
+                        <th>Location</th>
+                        <th>Fill Level</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="bin-table-body">
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+        <footer class="footer">
+        <a href="./index.html" class="footer-logo">
+            <i class="fa-solid fa-recycle"></i>
+            <span>WasteTracker</span>
+        </a>
+        
+        <div class="social-links">
+            <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+        
+        <p class="copyright">
+            &copy;WasteTracker. All Rights Reserved.
+        </p>
+        <p class="copyright">
+            Designed by <a href="./landing.html">WasteTracker</a>.
+        </p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const authorityData = {
+                greeting: "Welcome, Authority",
+                title: "City Dashboard",
+                totalBinsLabel: "Total City Bins",
+                totalBins: 1450,
+                avgFill: 62,
+                binsFull: 112,
+                bins: [
+                    { id: "BIN-G-045", location: "Sector 5, Market", fill: 98, status: "Full" },
+                    { id: "BIN-G-102", location: "City Park, Gate 3", fill: 95, status: "Full" },
+                    { id: "BIN-G-088", location: "Main St. & 2nd Ave", fill: 88, status: "Nearing" },
+                    { id: "BIN-G-231", location: "Bus Stand, Platform 1", fill: 85, status: "Nearing" },
+                    { id: "BIN-G-009", location: "Hospital Entrance", fill: 70, status: "Good" }
+                ]
+            };
+            
+            const individualData = {
+                greeting: "Nitin Singh",
+                title: "My Dashboard",
+                totalBinsLabel: "My Bins",
+                totalBins: 2,
+                avgFill: 35,
+                binsFull: 0,
+                rewards: 250, 
+                bins: [
+                    { id: "BIN-I-001", location: "KIPM College Main Gate", fill: 60, status: "30% Empty" },
+                    { id: "BIN-I-002", location: "Naushad Bus Stand", fill: 10, status: "80% Empty" }
+                ]
+            };
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const userType = urlParams.get('user') || 'individual'; 
+            
+            const data = (userType === 'authority') ? authorityData : individualData;
+
+            document.getElementById('user-greeting').textContent = data.greeting;
+
+            document.getElementById('dashboard-title').textContent = data.title;
+            
+            document.getElementById('total-bins-label').textContent = data.totalBinsLabel;
+            document.getElementById('total-bins-value').textContent = data.totalBins;
+            document.getElementById('avg-fill-value').textContent = `${data.avgFill}%`;
+            document.getElementById('bins-full-value').textContent = data.binsFull;
+
+            if (userType === 'individual') {
+                const rewardsCard = document.getElementById('rewards-card');
+                rewardsCard.style.display = 'flex';
+                document.getElementById('reward-points').textContent = data.rewards;
+            }
+            
+            const tableBody = document.getElementById('bin-table-body');
+            tableBody.innerHTML = ''; 
+            
+            data.bins.forEach(bin => {
+                let statusClass = 'status-good';
+                let barClass = 'good';
+                if (bin.status === 'Nearing') {
+                    statusClass = 'status-nearing';
+                    barClass = 'nearing';
+                } else if (bin.status === 'Full') {
+                    statusClass = 'status-full';
+                    barClass = 'full';
+                }
+
+                const row = `
+                    <tr>
+                        <td><strong>${bin.id}</strong></td>
+                        <td>${bin.location}</td>
+                        <td>
+                            <div class="fill-bar-container">
+                                <div class="fill-bar ${barClass}" style="width: ${bin.fill}%;"></div>
+                            </div>
+                        </td>
+                        <td><span class="status-badge ${statusClass}">${bin.status}</span></td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+
+        });
+    </script>
+
+</body>
+</html>
